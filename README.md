@@ -6,56 +6,56 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
 </p>
 
-# 💼 Sistem Absensi & Penggajian Karyawan (Laravel 13)
+# Sistem Absensi & Penggajian Karyawan (Laravel 13)
 
 Selamat datang di Sistem Absensi & HRIS, sebuah aplikasi web komprehensif yang dibangun dari nol menggunakan Laravel 13. Proyek ini dirancang sebagai studi kasus nyata untuk mendemonstrasikan implementasi arsitektur Laravel yang bersih, aman, dan profesional.
 
 Aplikasi ini mengelola alur kerja esensial manajemen sumber daya manusia, mulai dari absensi harian dengan validasi canggih, alur persetujuan lembur dan cuti, hingga perhitungan gaji otomatis yang siap cetak dalam format PDF. Semua disajikan dalam antarmuka yang modern, responsif, dan intuitif berkat Tailwind CSS.
 
-## ✨ Kutipan
+## Kutipan
 > "Aku tidak berilmu; yang berilmu hanyalah DIA. Jika tampak ilmu dariku, itu hanyalah pantulan dari Cahaya-Nya."
 
-## 🎥 Demo
+## Demo
 ![Demo](./ujicoba.gif)
 
-## 📖 Daftar Isi
-1. [Fitur Utama](#-fitur-utama)
-2. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-3. [Panduan Instalasi](#-panduan-instalasi)
-4. [Akun Demo untuk Login](#-akun-demo-untuk-login)
-5. [Struktur Folder](#-struktur-folder--file)
-6. [Panduan Kontribusi](#-panduan-kontribusi)
+## Daftar Isi
+1. [Fitur Utama](#fitur-utama)
+2. [Teknologi yang Digunakan](#teknologi-yang-digunakan)
+3. [Panduan Instalasi](#panduan-instalasi)
+4. [Akun Demo untuk Login](#akun-demo-untuk-login)
+5. [Struktur Folder](#struktur-folder--file)
+6. [Panduan Kontribusi](#panduan-kontribusi)
 
-## ✨ Fitur Utama
+## Fitur Utama
 Sistem ini dilengkapi dengan serangkaian fitur komprehensif untuk manajemen karyawan:
 
-### 👤 Autentikasi Multi-Role
+### Autentikasi Multi-Role
 Sistem login yang aman dengan tiga tingkat akses berbeda:
 - **Admin**: Memiliki akses penuh ke seluruh sistem, termasuk **Dashboard Operasional** (pantauan kehadiran hari ini, grafik tren 7 hari SVG, estimasi payroll, status QR & aksi cepat), manajemen pengguna (status aktif/nonaktif & masa kontrak), **Peringatan Kontrak Hampir Habis**, dan pengaturan.
 - **Atasan**: Dapat menyetujui atau menolak pengajuan lembur dan cuti dari bawahannya.
 - **Karyawan**: Dapat melakukan absensi, melihat **Riwayat Absensi & Download Slip Gaji Mandiri (PDF)**, serta mengajukan lembur atau cuti.
 
-### ✅ Absensi Real-time dengan Validasi Canggih
+### Absensi Real-time dengan Validasi Canggih
 - **Validasi QR Code**: Kode QR unik yang digenerate setiap hari untuk mencegah kecurangan.
 - **Validasi GPS & Radius**: Memastikan karyawan hanya bisa absen di dalam radius lokasi kantor yang telah ditentukan.
 
-### 🕒 Manajemen Lembur & Cuti
+### Manajemen Lembur & Cuti
 - Alur pengajuan yang terstruktur dari Karyawan ke Atasan.
 - Fitur persetujuan (Approve/Reject) dengan kolom catatan untuk feedback.
 - Kemampuan untuk mengunggah dokumen pendukung (misalnya, surat sakit).
 
-### 💰 Penggajian Otomatis
+### Penggajian Otomatis
 - Perhitungan gaji berdasarkan **Gaji Pokok + Upah Lembur** (dari pengajuan lembur yang disetujui).
 - Fitur cetak Slip Gaji individual dalam format PDF yang profesional (oleh Admin maupun mandiri oleh Karyawan).
 
-### 📊 Pelaporan & Audit
+### Pelaporan & Audit
 - Laporan Absensi Bulanan per karyawan.
 - Audit Log untuk melacak semua aktivitas penting yang terjadi di dalam sistem.
 
-### ⚙️ Pengaturan Sistem Dinamis
+### Pengaturan Sistem Dinamis
 - Konfigurasi jam kerja (masuk dan pulang), lokasi kantor (latitude & longitude), serta radius absensi yang valid.
 
-## 🛠️ Teknologi yang Digunakan
+## Teknologi yang Digunakan
 | Komponen       | Teknologi                               |
 |----------------|-----------------------------------------|
 | Backend        | PHP 8.3+ (teruji di PHP 8.5), Laravel 13 (13.45+) |
@@ -65,7 +65,7 @@ Sistem login yang aman dengan tiga tingkat akses berbeda:
 | Testing        | Pest PHP (`php artisan test`)           |
 | Library Utama  | laravel/breeze, barryvdh/laravel-dompdf, simplesoftwareio/simple-qrcode, blade-ui-kit/blade-heroicons |
 
-## 🚀 Panduan Instalasi
+## Panduan Instalasi
 
 Bagian ini memuat tiga skenario instalasi: untuk pengembangan lokal, deployment ke server VPS (atau shared hosting dengan SSH), dan deployment ke shared hosting tanpa SSH (via cPanel).
 
@@ -215,7 +215,7 @@ Metode ini bersifat manual jika tidak ada akses terminal.
       ```
       *(Path PHP mungkin berbeda, cek dokumentasi hosting Anda)*.
 
-## 🔑 Akun Demo untuk Login
+## Akun Demo untuk Login
 `php artisan migrate --seed` mengisi **30 akun demo** (`1` Admin, `2` Atasan, `27` Karyawan) beserta data absensi, cuti, lembur, dan pengaturan default. Akun utama yang dapat langsung digunakan:
 
 -   **Admin**
@@ -230,7 +230,7 @@ Metode ini bersifat manual jika tidak ada akses terminal.
     -   **Email:** `karyawan@gmail.com` (atau `budi.santoso@gmail.com`, `siti.rahma@gmail.com`, `karyawan1@gmail.com` s.d. `karyawan21@gmail.com`)
     -   **Password:** `Karyawan1234!`
 
-## 📁 Struktur Folder & File
+## Struktur Folder & File
 ```
 sistem-absensi/
 ├── app/
@@ -256,7 +256,7 @@ sistem-absensi/
     └── views/              # Tampilan Blade
 ```
 
-## 📣 Panduan Kontribusi
+## Panduan Kontribusi
 
 Kami menyambut baik kontribusi dari siapa pun.
 
@@ -267,14 +267,14 @@ Kami menyambut baik kontribusi dari siapa pun.
 4. Lakukan perubahan, commit, dan push.
 5. Buat Pull Request dari fork Anda ke repositori ini.
 
-### ✅ Pedoman Kontribusi
+### Pedoman Kontribusi
 - Ikuti standar PSR-12 dan gaya kode Laravel.
 - Gunakan format Conventional Commits untuk pesan commit yang jelas.
 - Fokus pada satu fitur atau perbaikan per Pull Request.
 
-Terima kasih telah berkontribusi! 🙌
+Terima kasih telah berkontribusi!
 
-## 📄 License (English)
+## License (English)
 
 This project is licensed under the MIT License.
 
@@ -293,7 +293,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 ---
 
-## 📄 Lisensi (Indonesia)
+## Lisensi (Indonesia)
 
 Proyek ini dilisensikan di bawah Lisensi MIT.
 
