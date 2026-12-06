@@ -9,15 +9,20 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'email' => 'karyawan@gmail.com',
+        'password' => \Illuminate\Support\Facades\Hash::make('Password123*'),
+        'role' => 'karyawan',
+        'is_active' => true,
+    ]);
 
     $response = $this->post('/login', [
         'email' => $user->email,
-        'password' => 'password',
+        'password' => 'Password123*',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('karyawan.dashboard'));
 });
 
 test('users can not authenticate with invalid password', function () {

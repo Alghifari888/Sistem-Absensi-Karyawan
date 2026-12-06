@@ -107,12 +107,15 @@ class User extends Authenticatable
         return (int) now()->startOfDay()->diffInDays($this->contract_end_date, false);
     }
 
+    protected ?int $cachedUnreadLeaves = null;
+    protected ?int $cachedUnreadOvertimes = null;
+
     /**
      * Jumlah pengajuan cuti yang baru diproses atasan tapi belum dilihat user ini.
      */
     public function unreadLeavesCount(): int
     {
-        return $this->leaves()->where('is_read', false)->count();
+        return $this->cachedUnreadLeaves ??= $this->leaves()->where('is_read', false)->count();
     }
 
     /**
@@ -120,7 +123,7 @@ class User extends Authenticatable
      */
     public function unreadOvertimesCount(): int
     {
-        return $this->overtimes()->where('is_read', false)->count();
+        return $this->cachedUnreadOvertimes ??= $this->overtimes()->where('is_read', false)->count();
     }
 
     /**

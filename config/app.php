@@ -1,8 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Facade;
-use Illuminate\Support\ServiceProvider;
-
 return [
 
     /*
@@ -85,39 +82,5 @@ return [
         'driver' => 'file',
         // 'store'  => 'redis',
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Autoloaded Service Providers
-    |--------------------------------------------------------------------------
-    */
-
-    'providers' => ServiceProvider::defaultProviders()->merge([
-        /*
-         * Package Service Providers...
-         */
-        Barryvdh\DomPDF\ServiceProvider::class, // <-- BAGIAN INI PENTING
-
-        /*
-         * Application Service Providers...
-         */
-        // AppServiceProvider sudah didaftarkan otomatis lewat bootstrap/providers.php (konvensi Laravel 11+).
-        // Didaftarkan ulang di sini akan membuat boot() (observer, event listener) berjalan dua kali.
-        App\Providers\AuthServiceProvider::class,
-        // App\Providers\BroadcastServiceProvider::class,
-        // App\Providers\EventServiceProvider::class, // Diberi komentar karena filenya tidak ada
-        App\Providers\RouteServiceProvider::class,
-    ])->toArray(),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Class Aliases
-    |--------------------------------------------------------------------------
-    */
-
-    'aliases' => Facade::defaultAliases()->merge([
-        // 'Example' => App\Facades\Example::class,
-        'Pdf' => Barryvdh\DomPDF\Facade\Pdf::class, // <-- DAN BAGIAN INI PENTING
-    ])->toArray(),
 
 ];

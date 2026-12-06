@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Overtime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class OvertimeController extends Controller
@@ -32,21 +33,31 @@ class OvertimeController extends Controller
     {
         $this->authorize('update', $overtime);
 
-        if ($overtime->status !== 'pending') {
-            return redirect()->route('atasan.overtime.index')->with('error', 'Pengajuan lembur ini sudah diproses sebelumnya.');
-        }
-
         $request->validate([
             'status' => 'required|in:approved,rejected',
             'approver_notes' => 'nullable|string|max:255',
         ]);
 
-        $overtime->update([
-            'status' => $request->status,
-            'approver_notes' => $request->approver_notes,
-            'approved_by' => Auth::id(),
-            'is_read' => false, // Tandai belum dibaca karyawan, memicu notifikasi
-        ]);
+        $alreadyProcessed = DB::transaction(function () use ($request, $overtime) {
+            $lockedOvertime = Overtime::whereKey($overtime->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOvertime->status !== 'pending') {
+                return true;
+            }
+
+            $lockedOvertime->update([
+                'status' => $request->status,
+                'approver_notes' => $request->approver_notes,
+                'approved_by' => Auth::id(),
+                'is_read' => false, // Tandai belum dibaca karyawan, memicu notifikasi
+            ]);
+
+            return false;
+        });
+
+        if ($alreadyProcessed) {
+            return redirect()->route('atasan.overtime.index')->with('error', 'Pengajuan lembur ini sudah diproses sebelumnya.');
+        }
 
         return redirect()->route('atasan.overtime.index')->with('status', 'Pengajuan lembur berhasil diproses.');
     }

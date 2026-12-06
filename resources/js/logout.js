@@ -30,21 +30,7 @@ window.handleLogout = function(event) {
     }).then((result) => {
         if (result.isConfirmed) {
             console.log('✅ User confirmed logout');
-
-            // Tampilkan loading 2 detik
-            Swal.fire({
-                title: 'Logging Out...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
-                timer: 2000,
-                timerProgressBar: true,
-            }).then(() => {
-                console.log('✅ Submitting logout form...');
-                document.getElementById('logout-form').submit();
-            });
+            document.getElementById('logout-form').submit();
         } else {
             console.log('❌ User cancelled logout');
         }

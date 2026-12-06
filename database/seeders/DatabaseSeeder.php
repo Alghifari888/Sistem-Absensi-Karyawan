@@ -13,9 +13,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Memanggil UserSeeder yang telah kita buat
         $this->call([
+            SettingSeeder::class,
             UserSeeder::class,
+            AttendanceSeeder::class,
+            LeaveSeeder::class,
+            OvertimeSeeder::class,
         ]);
     }
 }

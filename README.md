@@ -31,7 +31,7 @@ Sistem ini dilengkapi dengan serangkaian fitur komprehensif untuk manajemen kary
 
 ### 👤 Autentikasi Multi-Role
 Sistem login yang aman dengan tiga tingkat akses berbeda:
-- **Admin**: Memiliki akses penuh ke seluruh sistem, termasuk manajemen pengguna (status aktif/nonaktif & masa kontrak), **Peringatan Kontrak Hampir Habis** di Dashboard, dan pengaturan.
+- **Admin**: Memiliki akses penuh ke seluruh sistem, termasuk **Dashboard Operasional** (pantauan kehadiran hari ini, grafik tren 7 hari SVG, estimasi payroll, status QR & aksi cepat), manajemen pengguna (status aktif/nonaktif & masa kontrak), **Peringatan Kontrak Hampir Habis**, dan pengaturan.
 - **Atasan**: Dapat menyetujui atau menolak pengajuan lembur dan cuti dari bawahannya.
 - **Karyawan**: Dapat melakukan absensi, melihat **Riwayat Absensi & Download Slip Gaji Mandiri (PDF)**, serta mengajukan lembur atau cuti.
 
@@ -58,10 +58,11 @@ Sistem login yang aman dengan tiga tingkat akses berbeda:
 ## 🛠️ Teknologi yang Digunakan
 | Komponen       | Teknologi                               |
 |----------------|-----------------------------------------|
-| Backend        | PHP 8.3+, Laravel 13                    |
-| Frontend       | Blade, Tailwind CSS, Alpine.js          |
-| Database       | MySQL / MariaDB (atau SQLite)           |
-| Server Lokal   | XAMPP / Laragon                         |
+| Backend        | PHP 8.3+ (teruji di PHP 8.5), Laravel 13 (13.45+) |
+| Frontend       | Blade, Tailwind CSS v3, Alpine.js       |
+| Database       | MySQL 8.4+ / MariaDB / SQLite           |
+| Server Lokal   | Laragon (Nginx + PHP) / XAMPP           |
+| Testing        | Pest PHP (`php artisan test`)           |
 | Library Utama  | laravel/breeze, barryvdh/laravel-dompdf, simplesoftwareio/simple-qrcode, blade-ui-kit/blade-heroicons |
 
 ## 🚀 Panduan Instalasi
@@ -118,10 +119,11 @@ Pastikan perangkat lunak berikut sudah terinstal di komputer Anda:
     ```
 
 5.  **Migrasi & Seeding Database**
-    Perintah ini akan membuat semua tabel dan mengisinya dengan data awal (akun admin, atasan, karyawan).
+    Perintah ini akan membuat semua tabel + index performa serta mengisinya dengan data demo lengkap (**30 user**, pengaturan kantor & QR harian, riwayat absensi, cuti/izin, lembur, dan audit log) sehingga aplikasi langsung siap dicoba:
     ```bash
     php artisan migrate --seed
     ```
+    *(Jika ingin database bersih tanpa data demo di server produksi, jalankan `php artisan migrate` lalu `php artisan db:seed --class=UserSeeder` atau buat akun admin sendiri.)*
 
 6.  **Buat Symbolic Link untuk Storage**
     Penting agar file yang di-upload dapat diakses dari web.
@@ -129,18 +131,21 @@ Pastikan perangkat lunak berikut sudah terinstal di komputer Anda:
     php artisan storage:link
     ```
 
-7.  **Jalankan Server Pengembangan**
-    - **Cara praktis (1 terminal):**
+7.  **Build Aset & Jalankan Aplikasi**
+    - **Jika memakai Laragon / Web Server lokal (tanpa Vite dev server):**
+      ```bash
+      npm run build
+      ```
+      Lalu buka virtual host Laragon Anda (misal `http://sistem-absensi-karyawan.test`). *(Pastikan file `public/hot` tidak ada saat server Vite tidak berjalan.)*
+    - **Jika sedang development (1 terminal):**
       ```bash
       composer run dev
       ```
-      *(Catatan Windows: proses `[logs]` dari `laravel/pail` akan berhenti karena membutuhkan ekstensi `pcntl`, hal ini normal dan server/Vite tetap berjalan.)*
-    - **Atau manual (2 terminal):**
-      - **Terminal 1 (Vite):** Meng-compile aset CSS & JS (`npm run dev`).
-      - **Terminal 2 (Server Laravel):** Menjalankan aplikasi (`php artisan serve`).
+      *(Catatan Windows: proses `[logs]` dari `laravel/pail` membutuhkan ekstensi `pcntl`, hal ini normal dan server/Vite tetap berjalan.)*
+    - **Atau manual (2 terminal):** `npm run dev` dan `php artisan serve` (`http://127.0.0.1:8000`).
 
 8.  **Akses Aplikasi & Pengaturan Awal**
-    Buka `http://127.0.0.1:8000` di browser Anda, login sebagai **Admin**, lalu isi **Pengaturan Sistem** (jam masuk/pulang, koordinat kantor, dan radius absensi) sebelum karyawan melakukan absensi.
+    Buka aplikasi di browser, login sebagai **Admin**, lalu cek menu **Pengaturan** jika ingin menyesuaikan jam masuk/pulang, koordinat kantor, dan radius absensi (nilai default sudah otomatis terisi jika memakai `--seed`).
 
 ---
 
@@ -211,39 +216,42 @@ Metode ini bersifat manual jika tidak ada akses terminal.
       *(Path PHP mungkin berbeda, cek dokumentasi hosting Anda)*.
 
 ## 🔑 Akun Demo untuk Login
-Setelah instalasi dan seeding berhasil, Anda dapat login menggunakan akun berikut:
+`php artisan migrate --seed` mengisi **30 akun demo** (`1` Admin, `2` Atasan, `27` Karyawan) beserta data absensi, cuti, lembur, dan pengaturan default. Akun utama yang dapat langsung digunakan:
 
 -   **Admin**
     -   **Email:** `admin@gmail.com`
     -   **Password:** `Admin1234!`
 
 -   **Atasan**
-    -   **Email:** `atasan@gmail.com`
+    -   **Email:** `atasan@gmail.com` (atau `atasan.ops@gmail.com`)
     -   **Password:** `Atasan1234!`
 
 -   **Karyawan**
-    -   **Email:** `karyawan@gmail.com`
+    -   **Email:** `karyawan@gmail.com` (atau `budi.santoso@gmail.com`, `siti.rahma@gmail.com`, `karyawan1@gmail.com` s.d. `karyawan21@gmail.com`)
     -   **Password:** `Karyawan1234!`
 
 ## 📁 Struktur Folder & File
 ```
 sistem-absensi/
 ├── app/
-│   ├── Console/
-│   │   └── Commands/       # Command QR harian & cek kontrak berakhir
+│   ├── Console/Commands/   # Command QR harian & cek kontrak berakhir
 │   ├── Helpers/            # Helper perhitungan jarak GPS (Haversine)
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Admin/      # Controller untuk admin
-│   │   │   ├── Atasan/     # Controller untuk atasan
-│   │   │   └── Karyawan/   # Controller untuk karyawan
-│   │   └── Middleware/     # Middleware role & status aktif user
-│   ├── Models/             # Model database
-│   ├── Observers/          # Model observers (audit log)
+│   │   │   ├── Admin/      # Dashboard, User, Payroll, QR Code, Audit Log
+│   │   │   ├── Atasan/     # Persetujuan cuti & lembur
+│   │   │   └── Karyawan/   # Pengajuan cuti & lembur
+│   │   └── Middleware/     # Role, status aktif user, & SecurityHeaders
+│   ├── Models/             # Model database + caching settings
+│   ├── Observers/          # Model observers (audit log & invalidasi cache)
 │   └── Policies/           # Policy otorisasi cuti & lembur
 ├── database/
-│   ├── migrations/         # Skema database
-│   └── seeders/            # Data awal
+│   ├── migrations/         # Skema database & index performa
+│   └── seeders/            # Setting, User (30), Attendance, Leave, Overtime
+├── routes/
+│   ├── web.php             # Route aplikasi web
+│   ├── auth.php            # Route autentikasi
+│   └── console.php         # Scheduler Laravel 13 (QR harian 01:00)
 └── resources/
     └── views/              # Tampilan Blade
 ```

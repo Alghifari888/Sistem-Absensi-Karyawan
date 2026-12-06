@@ -20,10 +20,30 @@ class PayrollController extends Controller
         $bulan = max(1, min(12, (int) $request->input('bulan', now()->month)));
         $tahun = max(2000, min(2100, (int) $request->input('tahun', now()->year)));
 
+        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $endDate = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
         $employees = User::where('role', 'karyawan')->get();
-        $payrollData = $employees
-            ->map(fn (User $employee) => self::calculateMonthlyPayroll($employee, $bulan, $tahun))
-            ->all();
+        $employeeIds = $employees->pluck('id');
+
+        $attendanceCounts = Attendance::whereIn('user_id', $employeeIds)
+            ->whereBetween('attendance_date', [$startDate, $endDate])
+            ->selectRaw('user_id, COUNT(*) as total')
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id');
+
+        $overtimeByUser = Overtime::whereIn('user_id', $employeeIds)
+            ->where('status', 'approved')
+            ->whereBetween('overtime_date', [$startDate, $endDate])
+            ->get(['user_id', 'start_time', 'end_time'])
+            ->groupBy('user_id');
+
+        $payrollData = $employees->map(function (User $employee) use ($attendanceCounts, $overtimeByUser) {
+            $totalOvertimeHours = self::sumOvertimeHours($overtimeByUser->get($employee->id, collect()));
+            $totalAttendanceDays = (int) ($attendanceCounts[$employee->id] ?? 0);
+
+            return self::buildPayrollRow($employee, $totalAttendanceDays, $totalOvertimeHours);
+        })->all();
 
         return view('admin.payroll.index', compact('payrollData', 'bulan', 'tahun'));
     }
@@ -41,22 +61,35 @@ class PayrollController extends Controller
 
     public static function calculateMonthlyPayroll(User $user, int $bulan, int $tahun): array
     {
-        $totalOvertimeHours = Overtime::where('user_id', $user->id)
+        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $endDate = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
+        $overtimes = Overtime::where('user_id', $user->id)
             ->where('status', 'approved')
-            ->whereMonth('overtime_date', $bulan)
-            ->whereYear('overtime_date', $tahun)
-            ->get()
-            ->reduce(function ($carry, $item) {
-                $start = Carbon::parse($item->start_time);
-                $end = Carbon::parse($item->end_time);
-                return $carry + $end->diffInHours($start);
-            }, 0);
+            ->whereBetween('overtime_date', [$startDate, $endDate])
+            ->get(['start_time', 'end_time']);
+
+        $totalOvertimeHours = self::sumOvertimeHours($overtimes);
 
         $totalAttendanceDays = Attendance::where('user_id', $user->id)
-            ->whereMonth('attendance_date', $bulan)
-            ->whereYear('attendance_date', $tahun)
+            ->whereBetween('attendance_date', [$startDate, $endDate])
             ->count();
 
+        return self::buildPayrollRow($user, $totalAttendanceDays, $totalOvertimeHours);
+    }
+
+    private static function sumOvertimeHours($overtimes): float|int
+    {
+        return $overtimes->reduce(function ($carry, $item) {
+            $start = Carbon::parse($item->start_time);
+            $end = Carbon::parse($item->end_time);
+
+            return $carry + max(0, $start->diffInHours($end, false));
+        }, 0);
+    }
+
+    private static function buildPayrollRow(User $user, int $totalAttendanceDays, float|int $totalOvertimeHours): array
+    {
         $gajiPokok = $user->gaji_pokok ?? 0;
         $upahLembur = $totalOvertimeHours * ($user->tarif_lembur_per_jam ?? 0);
 

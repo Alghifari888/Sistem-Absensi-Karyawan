@@ -198,6 +198,13 @@
 function logoutHandler(event) {
     event.preventDefault();
 
+    if (typeof Swal === 'undefined') {
+        if (confirm('Yakin ingin Logout?')) {
+            document.getElementById('logout-form').submit();
+        }
+        return false;
+    }
+
     Swal.fire({
         title: 'Yakin ingin Logout?',
         text: 'Anda akan keluar dari akun ini',
@@ -210,18 +217,7 @@ function logoutHandler(event) {
         cancelButtonText: 'Batal'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({
-                title: 'Logging Out...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
-                timer: 2000,
-                timerProgressBar: true
-            }).then(() => {
-                document.getElementById('logout-form').submit();
-            });
+            document.getElementById('logout-form').submit();
         }
     });
 

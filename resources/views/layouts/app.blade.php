@@ -152,10 +152,31 @@
         <!-- SweetAlert2 CDN -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-        <!-- Logout Handler dengan SweetAlert2 -->
+        <!-- Logout Handler & Login Toast dengan SweetAlert2 -->
         <script>
+        @if (session('login_success'))
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: @json(session('login_success')),
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            });
+        }
+        @endif
+
         function logoutHandler(event) {
             event.preventDefault();
+
+            if (typeof Swal === 'undefined') {
+                if (confirm('Yakin ingin Logout?')) {
+                    document.getElementById('logout-form').submit();
+                }
+                return false;
+            }
 
             Swal.fire({
                 title: 'Yakin ingin Logout?',
@@ -169,18 +190,7 @@
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Logging Out...',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        },
-                        timer: 2000,
-                        timerProgressBar: true
-                    }).then(() => {
-                        document.getElementById('logout-form').submit();
-                    });
+                    document.getElementById('logout-form').submit();
                 }
             });
 

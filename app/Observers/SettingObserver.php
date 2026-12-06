@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Setting;
 use App\Observers\Concerns\RecordsAuditLog;
+use Illuminate\Support\Facades\Cache;
 
 class SettingObserver
 {
@@ -14,6 +15,8 @@ class SettingObserver
      */
     public function created(Setting $setting): void
     {
+        Cache::forget(Setting::CACHE_KEY);
+
         if (str_starts_with($setting->key, 'qr_token_')) {
             return;
         }
@@ -26,6 +29,8 @@ class SettingObserver
      */
     public function updated(Setting $setting): void
     {
+        Cache::forget(Setting::CACHE_KEY);
+
         if (str_starts_with($setting->key, 'qr_token_')) {
             return;
         }
@@ -40,5 +45,13 @@ class SettingObserver
         $original = array_intersect_key($setting->getOriginal(), $changes);
 
         $this->recordAudit($setting, 'memperbarui_pengaturan', $original, $changes);
+    }
+
+    /**
+     * Handle the Setting "deleted" event.
+     */
+    public function deleted(Setting $setting): void
+    {
+        Cache::forget(Setting::CACHE_KEY);
     }
 }

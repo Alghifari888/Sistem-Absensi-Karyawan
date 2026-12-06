@@ -46,39 +46,9 @@ class AuthenticatedSessionController extends Controller
             $defaultUrl = route('karyawan.dashboard');
         }
 
-        $targetUrl = \Illuminate\Support\Js::from(redirect()->intended($defaultUrl)->getTargetUrl());
+        $targetUrl = redirect()->intended($defaultUrl)->getTargetUrl();
 
-        $html = <<<HTML
-        <!DOCTYPE html>
-        <html lang="id">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Autentikasi Berhasil</title>
-            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <style>
-                body { background-color: #f3f4f6; margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-            </style>
-        </head>
-        <body>
-            <script>
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Login Berhasil!',
-                    text: 'Mengarahkan ke dashboard...',
-                    showConfirmButton: false,
-                    timer: 2000,
-                    timerProgressBar: true,
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    didOpen: () => { Swal.showLoading(); }
-                }).then(() => { window.location.href = {$targetUrl}; });
-            </script>
-        </body>
-        </html>
-        HTML;
-
-        return response($html);
+        return redirect()->to($targetUrl)->with('login_success', 'Login Berhasil!');
     }
 
     public function destroy(Request $request): RedirectResponse

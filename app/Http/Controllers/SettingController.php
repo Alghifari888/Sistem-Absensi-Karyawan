@@ -13,8 +13,8 @@ class SettingController extends Controller
      */
     public function index()
     {
-        // Ambil semua data settings dan ubah menjadi format yang mudah diakses di view
-        $settings = Setting::all()->keyBy('key');
+        // Ambil semua data settings dari cache dan ubah menjadi format yang mudah diakses di view
+        $settings = Setting::allCached();
 
         return view('admin.settings.index', compact('settings'));
     }

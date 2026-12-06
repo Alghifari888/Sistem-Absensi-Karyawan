@@ -8,6 +8,7 @@ use App\Http\Controllers\AttendanceController;
 
 // Admin Controllers
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -77,22 +78,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->gro
     // GROUPING ROUTE UNTUK ROLE ADMIN
     // ======================================================
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', function () {
-            $totalKaryawan = User::where('role', 'karyawan')->count();
-            $totalAtasan = User::where('role', 'atasan')->count();
-            $pendingLeaves = Leave::where('status', 'pending')->count();
-            $pendingOvertimes = Overtime::where('status', 'pending')->count();
-            $recentLogs = AuditLog::with('user')->latest()->take(5)->get();
-            $expiringContracts = User::where('role', 'karyawan')
-                ->where('employment_type', 'kontrak')
-                ->where('is_active', true)
-                ->whereNotNull('contract_end_date')
-                ->whereDate('contract_end_date', '<=', now()->addDays(30)->toDateString())
-                ->orderBy('contract_end_date')
-                ->get();
-
-            return view('admin.dashboard', compact('totalKaryawan', 'totalAtasan', 'pendingLeaves', 'pendingOvertimes', 'recentLogs', 'expiringContracts'));
-        })->name('dashboard');
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
         
         // Manajemen User
         Route::get('users', [AdminUserController::class, 'index'])->name('users.index');

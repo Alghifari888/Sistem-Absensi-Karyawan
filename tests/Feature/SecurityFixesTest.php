@@ -158,3 +158,12 @@ test('daily qr token setting is not recorded in audit logs', function () {
 
     expect(AuditLog::count())->toBe($countBefore);
 });
+
+test('responses include baseline security headers', function () {
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+});
